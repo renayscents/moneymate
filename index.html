@@ -171,16 +171,21 @@
       </button>
     </div>
   </div>
-  <!-- MODAL LOGIN AKUN MAHASISWA -->
+   <!-- MODAL LOGIN AKUN MAHASISWA -->
   <div id="loginModal" class="modal-overlay hidden">
     <div class="modal-box login-box">
       <div class="brand-logo" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 22px;">M</div>
       <h2 style="color: #1f171b;">Login Akun MoneyMate</h2>
       <p style="margin-bottom: 16px;">Masuk pakai akun Google atau isi profil manual.</p>
       
-      <!-- TOMBOL GOOGLE SIGN-IN ASLI -->
-      <button onclick="loginDenganGoogle()" class="btn-google">
-        <img src="https://gstatic.com" alt="Google" width="18">
+      <!-- TOMBOL GOOGLE SIGN-IN DENGAN IKON SVG ANTI-PECAH -->
+      <button type="button" onclick="loginDenganGoogle()" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
         Lanjutkan dengan Google
       </button>
 
@@ -192,20 +197,20 @@
       </div>
 
       <div class="action-buttons" style="margin-top: 16px;">
-        <button onclick="tutupModalLogin()" class="btn-secondary">Batal</button>
-        <button onclick="prosesLogin()" class="btn-primary">Masuk</button>
+        <button type="button" onclick="tutupModalLogin()" class="btn-secondary">Batal</button>
+        <button type="button" onclick="prosesLogin()" class="btn-primary">Masuk</button>
       </div>
     </div>
   </div>
 
-  <!-- KONEKSI FIREBASE GOOGLE AUTH -->
+  <!-- KONEKSI FIREBASE GOOGLE AUTH (VERSI STABIL 11.0.2) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { initializeApp } from "https://gstatic.com";
     import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://gstatic.com";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCqzIXAFJ4ftfOrLp_6P5zVDJerwshLu6o",
-      authDomain: "moneymate-fe5d5.firebaseapp.com",
+      authDomain: "://firebaseapp.com",
       projectId: "moneymate-fe5d5",
       storageBucket: "moneymate-fe5d5.firebasestorage.app",
       messagingSenderId: "63500903942",
@@ -217,13 +222,11 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
-    // Fungsi global biar bisa dipanggil tombol HTML
     window.loginDenganGoogle = async function() {
       try {
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
         
-        // Update tampilan profil sesuai akun Google asli
         document.getElementById('userAvatar').innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
         document.getElementById('userNameDisplay').innerText = user.displayName;
         document.getElementById('userRoleDisplay').innerText = user.email;
@@ -231,7 +234,7 @@
         
         tutupModalLogin();
       } catch (error) {
-        alert('Gagal login Google: ' + error.message);
+        alert('Info Login: ' + error.message);
       }
     };
   </script>
