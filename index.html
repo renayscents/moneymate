@@ -171,18 +171,24 @@
       </button>
     </div>
   </div>
-
   <!-- MODAL LOGIN AKUN MAHASISWA -->
   <div id="loginModal" class="modal-overlay hidden">
     <div class="modal-box login-box">
       <div class="brand-logo" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 22px;">M</div>
       <h2 style="color: #1f171b;">Login Akun MoneyMate</h2>
-      <p style="margin-bottom: 16px;">Masuk pakai akun mahasiswamu untuk menyimpan profil sesi ini.</p>
+      <p style="margin-bottom: 16px;">Masuk pakai akun Google atau isi profil manual.</p>
       
+      <!-- TOMBOL GOOGLE SIGN-IN ASLI -->
+      <button onclick="loginDenganGoogle()" class="btn-google">
+        <img src="https://gstatic.com" alt="Google" width="18">
+        Lanjutkan dengan Google
+      </button>
+
+      <div class="divider-text"><span>atau masuk manual</span></div>
+
       <div class="login-form">
         <input type="text" id="inputNamaUser" placeholder="Nama Panggilan (cth: Naysya)">
         <input type="text" id="inputJurusanUser" placeholder="Kampus / Jurusan (cth: PNJ - Admin Niaga)">
-        <input type="password" id="inputPassUser" placeholder="Password (bebas untuk simulasi)">
       </div>
 
       <div class="action-buttons" style="margin-top: 16px;">
@@ -191,6 +197,44 @@
       </div>
     </div>
   </div>
+
+  <!-- KONEKSI FIREBASE GOOGLE AUTH -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqzIXAFJ4ftfOrLp_6P5zVDJerwshLu6o",
+      authDomain: "moneymate-fe5d5.firebaseapp.com",
+      projectId: "moneymate-fe5d5",
+      storageBucket: "moneymate-fe5d5.firebasestorage.app",
+      messagingSenderId: "63500903942",
+      appId: "1:63500903942:web:1c1c5d28e2baf4e3f78587",
+      measurementId: "G-G851T01TVG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    // Fungsi global biar bisa dipanggil tombol HTML
+    window.loginDenganGoogle = async function() {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        
+        // Update tampilan profil sesuai akun Google asli
+        document.getElementById('userAvatar').innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        document.getElementById('userNameDisplay').innerText = user.displayName;
+        document.getElementById('userRoleDisplay').innerText = user.email;
+        document.getElementById('greetingTitle').innerText = 'Halo, ' + user.displayName.split(' ')[0] + ' 👋';
+        
+        tutupModalLogin();
+      } catch (error) {
+        alert('Gagal login Google: ' + error.message);
+      }
+    };
+  </script>
 
   <script src="script.js"></script>
 </body>
