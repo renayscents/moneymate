@@ -202,11 +202,10 @@
       </div>
     </div>
   </div>
-
-  <!-- KONEKSI FIREBASE GOOGLE AUTH (VERSI STABIL 11.0.2) -->
+  <!-- KONEKSI FIREBASE GOOGLE AUTH (ANTI-BLOKIR POPUP) -->
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
-    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://gstatic.com";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://gstatic.com";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCqzIXAFJ4ftfOrLp_6P5zVDJerwshLu6o",
@@ -222,23 +221,34 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
+    // Otomatis update tampilan profil kalau user berhasil login (baik via popup maupun redirect)
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const namaDepan = user.displayName ? user.displayName.split(' ')[0] : 'Sobat';
+        document.getElementById('userAvatar').innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        document.getElementById('userNameDisplay').innerText = user.displayName || 'User Google';
+        document.getElementById('userRoleDisplay').innerText = user.email;
+        document.getElementById('greetingTitle').innerText = 'Halo, ' + namaDepan + ' 👋';
+        tutupModalLogin();
+      }
+    });
+
+    // Tangkap hasil redirect saat kembali dari halaman pilih akun Google
+    getRedirectResult(auth).catch((error) => {
+      alert('Gagal login Google: ' + error.message);
+    });
+
+    // Tombol Lanjutkan dengan Google
     window.loginDenganGoogle = async function() {
       try {
-        const result = await signInWithPopup(auth, provider);
-        const user = result.user;
-        
-        document.getElementById('userAvatar').innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
-        document.getElementById('userNameDisplay').innerText = user.displayName;
-        document.getElementById('userRoleDisplay').innerText = user.email;
-        document.getElementById('greetingTitle').innerText = 'Halo, ' + user.displayName.split(' ')[0] + ' 👋';
-        
-        tutupModalLogin();
+        await signInWithPopup(auth, provider);
       } catch (error) {
-        alert('Info Login: ' + error.message);
+        // Kalau pop-up diblokir browser/HP, otomatis pindah halaman penuh ke Pilih Akun Google
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+          await signInWithRedirect(auth, provider);
+        } else {
+          alert('Error Firebase (' + error.code + '): ' + error.message);
+        }
       }
     };
   </script>
-
-  <script src="script.js"></script>
-</body>
-</html>
