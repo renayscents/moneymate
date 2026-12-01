@@ -24,7 +24,7 @@
           <p class="budget-sub">Jatah Bulanan (30 Hari)</p>
           <div class="budget-input-row">
             <input type="number" id="inputBulanan" value="600000">
-            <button onclick="setBudget()">Set</button>
+            <button type="button" onclick="setBudget()">Set</button>
           </div>
         </div>
 
@@ -81,23 +81,21 @@
           <div id="progressBar" class="progress-bar-fill"></div>
         </div>
 
-        <!-- Form Input Jajan -->
         <div class="jajan-form">
           <input type="text" id="namaJajan" placeholder="Beli apa hari ini? (cth: Es Kopi Susu)">
           <input type="number" id="nominalJajan" placeholder="Nominal (cth: 15000)">
         </div>
 
         <div class="action-buttons">
-          <button id="btnQris" onclick="prosesJajan('QRIS')" class="btn-primary">
+          <button type="button" id="btnQris" onclick="prosesJajan('QRIS')" class="btn-primary">
             Bayar via QRIS
           </button>
-          <button id="btnTransfer" onclick="prosesJajan('Transfer')" class="btn-secondary">
+          <button type="button" id="btnTransfer" onclick="prosesJajan('Transfer')" class="btn-secondary">
             Transfer Bank
           </button>
         </div>
 
-        <!-- Tombol Paksa Jajan (Muncul saat limit habis) -->
-        <button id="btnPaksa" onclick="triggerAlarm()" class="btn-danger hidden">
+        <button type="button" id="btnPaksa" onclick="triggerAlarm()" class="btn-danger hidden">
           TETAP PAKSA JAJAN (OVER LIMIT!)
         </button>
       </section>
@@ -106,7 +104,7 @@
       <section class="card">
         <div class="card-header">
           <span class="card-title">Riwayat Jajan Hari Ini</span>
-          <button onclick="resetHari()" class="link-reset">Reset Simulasi</button>
+          <button type="button" onclick="resetHari()" class="link-reset">Reset Simulasi</button>
         </div>
         <div id="listRiwayat" class="riwayat-container">
           <p class="empty-state">Belum ada transaksi hari ini. Pertahankan!</p>
@@ -114,7 +112,7 @@
       </section>
     </main>
 
-    <!-- KOLOM 3: WIDGET KANAN (RINGKASAN + AI) -->
+    <!-- KOLOM 3: WIDGET KANAN -->
     <aside class="right-panel">
       <div class="card">
         <h3 class="widget-title">Ringkasan Bulanan</h3>
@@ -145,19 +143,18 @@
         </div>
 
         <div class="ai-quick-tags">
-          <button onclick="tanyaCepat('Tips hemat dong')">Tips hemat</button>
-          <button onclick="tanyaCepat('Sisa segini cukup buat apa?')">Cukup buat apa?</button>
+          <button type="button" onclick="tanyaCepat('Tips hemat dong')">Tips hemat</button>
+          <button type="button" onclick="tanyaCepat('Sisa segini cukup buat apa?')">Cukup buat apa?</button>
         </div>
 
         <div class="ai-input-row">
           <input type="text" id="inputAiChat" placeholder="Tanya MoneyMate AI..." onkeypress="cekEnterAi(event)">
-          <button onclick="kirimPesanAi()">➤</button>
+          <button type="button" onclick="kirimPesanAi()">➤</button>
         </div>
       </div>
     </aside>
 
   </div>
-
   <!-- MODAL POP-UP ALARM WARNING -->
   <div id="alarmModal" class="modal-overlay hidden">
     <div id="alarmBox" class="modal-box">
@@ -166,19 +163,19 @@
       <p>
         Jatah jajan harian kamu udah habis! Fitur <b>QRIS & Transfer dikunci</b> sementara biar kamu nggak kehabisan uang di akhir bulan.
       </p>
-      <button onclick="tutupAlarm()" class="btn-primary full-width">
+      <button type="button" onclick="tutupAlarm()" class="btn-primary full-width">
         Oke, Gw Nyerah & Gajadi Jajan
       </button>
     </div>
   </div>
-   <!-- MODAL LOGIN AKUN MAHASISWA -->
+
+  <!-- MODAL LOGIN AKUN MAHASISWA -->
   <div id="loginModal" class="modal-overlay hidden">
     <div class="modal-box login-box">
       <div class="brand-logo" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 22px;">M</div>
       <h2 style="color: #1f171b;">Login Akun MoneyMate</h2>
       <p style="margin-bottom: 16px;">Masuk pakai akun Google atau isi profil manual.</p>
       
-      <!-- TOMBOL GOOGLE SIGN-IN DENGAN IKON SVG ANTI-PECAH -->
       <button type="button" onclick="loginDenganGoogle()" class="btn-google">
         <svg width="18" height="18" viewBox="0 0 48 48">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -202,7 +199,11 @@
       </div>
     </div>
   </div>
-  <!-- KONEKSI FIREBASE GOOGLE AUTH (ANTI-BLOKIR POPUP) -->
+
+  <!-- SCRIPT UTAMA APLIKASI -->
+  <script src="script.js"></script>
+
+  <!-- KONEKSI FIREBASE GOOGLE AUTH -->
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://gstatic.com";
@@ -221,11 +222,10 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
-    // Otomatis update tampilan profil kalau user berhasil login (baik via popup maupun redirect)
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, function(user) {
       if (user) {
         const namaDepan = user.displayName ? user.displayName.split(' ')[0] : 'Sobat';
-        document.getElementById('userAvatar').innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        document.getElementById('userAvatar').innerHTML = '<img src="' + user.photoURL + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">';
         document.getElementById('userNameDisplay').innerText = user.displayName || 'User Google';
         document.getElementById('userRoleDisplay').innerText = user.email;
         document.getElementById('greetingTitle').innerText = 'Halo, ' + namaDepan + ' 👋';
@@ -233,22 +233,21 @@
       }
     });
 
-    // Tangkap hasil redirect saat kembali dari halaman pilih akun Google
-    getRedirectResult(auth).catch((error) => {
-      alert('Gagal login Google: ' + error.message);
+    getRedirectResult(auth).catch(function(error) {
+      console.error(error);
     });
 
-    // Tombol Lanjutkan dengan Google
     window.loginDenganGoogle = async function() {
       try {
         await signInWithPopup(auth, provider);
       } catch (error) {
-        // Kalau pop-up diblokir browser/HP, otomatis pindah halaman penuh ke Pilih Akun Google
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
           await signInWithRedirect(auth, provider);
         } else {
-          alert('Error Firebase (' + error.code + '): ' + error.message);
+          alert('Info Firebase (' + error.code + '): ' + error.message);
         }
       }
     };
   </script>
+</body>
+</html>
